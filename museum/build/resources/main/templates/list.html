@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Hiện vật Bảo tàng</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>🏛️ Quản lý Hiện vật Bảo tàng</h1>
+
+    <!-- Search Form -->
+    <form th:action="@{/artifacts}" method="get" class="search-form">
+        <input type="text" name="keyword" th:value="${keyword}"
+               placeholder="Tìm theo tên hoặc nguồn gốc..." class="search-input"/>
+        <button type="submit" class="btn btn-search">🔍 Tìm kiếm</button>
+        <a th:href="@{/artifacts}" class="btn btn-secondary">Xóa tìm kiếm</a>
+        <a th:href="@{/artifacts/add}" class="btn btn-add">➕ Thêm hiện vật</a>
+    </form>
+
+    <!-- Empty message -->
+    <div th:if="${artifacts.isEmpty()}" class="empty-msg">
+        Hiện chưa có hiện vật nào trong bảo tàng.
+    </div>
+
+    <!-- Table -->
+    <table th:if="${!artifacts.isEmpty()}" class="artifact-table">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Tên hiện vật</th>
+            <th>Nguồn gốc</th>
+            <th>Ngày tiếp nhận</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="artifact, iter : ${artifacts}">
+            <td th:text="${currentPage * 5 + iter.count}"></td>
+            <td th:text="${artifact.name}"></td>
+            <td th:text="${artifact.origin}"></td>
+            <td th:text="${#temporals.format(artifact.date, 'dd/MM/yyyy')}"></td>
+            <td>
+                <a th:href="@{/artifacts/edit/{id}(id=${artifact.id})}" class="btn btn-edit">✏️ Sửa</a>
+                <button class="btn btn-delete"
+                        onclick="confirmDelete(this)"
+                        th:attr="data-id=${artifact.id}, data-keyword=${keyword}, data-page=${currentPage}">
+                    🗑️ Xóa
+                </button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Hidden delete form -->
+    <form id="deleteForm" method="post" style="display:none;">
+        <input type="hidden" name="_method" value="post"/>
+        <input type="hidden" name="keyword" th:value="${keyword}"/>
+        <input type="hidden" name="page" th:value="${currentPage}"/>
+    </form>
+
+    <!-- Pagination -->
+    <div th:if="${totalPages > 1}" class="pagination">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/artifacts(page=${currentPage - 1}, keyword=${keyword})}"
+           class="page-btn">← Trang trước</a>
+
+        <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+            <a th:href="@{/artifacts(page=${i}, keyword=${keyword})}"
+               th:text="${i + 1}"
+               th:class="${i == currentPage} ? 'page-btn page-active' : 'page-btn'"></a>
+        </span>
+
+        <a th:if="${currentPage < totalPages - 1}"
+           th:href="@{/artifacts(page=${currentPage + 1}, keyword=${keyword})}"
+           class="page-btn">Trang sau →</a>
+    </div>
+
+    <p class="total-info" th:if="${totalItems > 0}">
+        Tổng: <strong th:text="${totalItems}"></strong> hiện vật
+        | Trang <strong th:text="${currentPage + 1}"></strong> / <strong th:text="${totalPages}"></strong>
+    </p>
+</div>
+
+<script>
+    function confirmDelete(btn) {
+        if (confirm('Bạn có chắc chắn muốn xóa hiện vật này không?')) {
+            const id = btn.getAttribute('data-id');
+            const keyword = btn.getAttribute('data-keyword');
+            const page = btn.getAttribute('data-page');
+            const form = document.getElementById('deleteForm');
+            form.action = '/artifacts/delete/' + id + '?keyword=' + keyword + '&page=' + page;
+            form.submit();
+        }
+    }
+</script>
+</body>
+</html>

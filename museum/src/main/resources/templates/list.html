@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<h2>Danh sách</h2>
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Origin</th>
+        <th>Date</th>
+        <th>Action</th>
+    </tr>
+    <tr th:each="artifacts : ${artifacts.content}">
+        <td th:text="${artifacts.id}"></td>
+        <td th:text="${artifacts.name}"></td>
+        <td th:text="${artifacts.origin}"></td>
+        <td th:text="${artifacts.date}"></td>
+        <td>
+            <a th:href="@{/artifacts/edit/{id}(id=${artifacts.id})}">Edit</a>
+            <a th:href="@{/artifacts/delete/{id}(id=${artifacts.id})}">Delete</a>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
